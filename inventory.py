@@ -1,7 +1,7 @@
 """Inventory model adapted from the 2024 academic report."""
 from dataclasses import dataclass
 from datetime import date
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 
 
 @dataclass(frozen=True)
@@ -21,7 +21,14 @@ class Produto:
     def __post_init__(self):
         if type(self.quantidade) is not int or self.quantidade < 0:
             raise ValueError("Initial stock must be a non-negative integer")
-        self.preco = Decimal(str(self.preco))
+        if type(self.id_produto) is not int or self.id_produto <= 0:
+            raise ValueError("Invalid product ID")
+        if not isinstance(self.categoria, Categoria) or not all(isinstance(v, str) and v.strip() for v in (self.nome, self.localizacao, self.categoria.nome)):
+            raise ValueError("Invalid product details")
+        try:
+            self.preco = Decimal(str(self.preco))
+        except InvalidOperation as exc:
+            raise ValueError("Invalid price") from exc
         if not self.preco.is_finite() or self.preco < 0:
             raise ValueError("Invalid price")
 
